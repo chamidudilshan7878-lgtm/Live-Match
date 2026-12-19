@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Live Sport</title>
+  <style>
+    body { margin:0; background:#0f1115; color:#f3f4f6; font-family:system-ui,sans-serif; }
+    .wrap { max-width:980px; margin:24px auto; padding:0 16px; }
+    video { width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin-top:14px; }
+    button { background:#1b1f27; color:#fff; border:1px solid #2d3340; padding:10px; border-radius:10px; cursor:pointer; }
+    button.active { border-color:#fff; background:#262c38; }
+    footer { margin-top:18px; font-size:12px; color:#9ca3af; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <video id="player" controls playsinline></video>
+    <div class="grid" id="channels"></div>
+    <footer>Powered by Dilshan</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script>
+    const CHANNELS = [
+      { name: "Channel 1", url: "https://example.com/stream1.m3u8" },
+      { name: "Channel 2", url: "https://example.com/stream2.m3u8" }
+    ];
+
+    const video = document.getElementById("player");
+    const grid = document.getElementById("channels");
+    let hls;
+
+    function playChannel(ch, btn) {
+      document.querySelectorAll("#channels button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      if (hls) { hls.destroy(); hls = null; }
+
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = ch.url;
+        video.play().catch(() => {});
+      } else if (window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(ch.url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      }
+    }
+
+    CHANNELS.forEach((ch, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = ch.name;
+      btn.onclick = () => playChannel(ch, btn);
+      grid.appendChild(btn);
+      if (i === 0) playChannel(ch, btn);
+    });
+  </script>
+</body>
+</html>
